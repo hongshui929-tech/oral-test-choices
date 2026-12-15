@@ -18,6 +18,9 @@
   h2 { margin-top:0; color:var(--main); font-size:24px; }
   label { display:block; font-weight:600; margin:12px 0 4px; }
   input[type=text] { width:100%; padding:12px; font-size:19px; border:1px solid #bbb; border-radius:8px; }
+  .classes { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-top:6px; }
+  .classes label { font-weight:400; margin:0; border:2px solid #dde3ea; border-radius:8px; padding:10px 14px; cursor:pointer; }
+  .classes input { transform:scale(1.4); margin-right:10px; }
   .nums { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:12px; margin:14px 0 20px; }
   .num { background:#fff; color:var(--main); border:2px solid var(--main); font-size:24px; font-weight:700; padding:16px 0; }
   .num.selected { background:var(--main); color:#fff; }
@@ -44,7 +47,7 @@
     <h2>How to prepare 准备提示</h2>
     <ul class="tips">
       <li>Give a clear opinion at the beginning. 开头先表明观点。</li>
-      <li>Support it with two or three reasons and one personal example. 给出两到三个理由.</li>
+      <li>Support it with two or three reasons and one personal example. 给出两到三个理由，并举一个自己的例子。</li>
       <li>Finish with a short conclusion. 最后简短总结。</li>
     </ul>
   </div>
@@ -55,6 +58,13 @@
     <input type="text" id="name" required>
     <label for="sid">Student ID 学号 *</label>
     <input type="text" id="sid" required>
+    <label>Class 班级 *</label>
+    <div class="classes">
+      <label><input type="radio" name="cls" value="法学院02班+数学学院">法学院02班+数学学院</label>
+      <label><input type="radio" name="cls" value="法学院03班">法学院03班</label>
+      <label><input type="radio" name="cls" value="生物02班">生物02班</label>
+      <label><input type="radio" name="cls" value="生物03班">生物03班</label>
+    </div>
 
     <h2 style="margin-top:28px">2. Pick a number 选择一个题号 *</h2>
     <p>Click one number to see your question. You can only choose once. 点击一个题号查看题目，只能选择一次。</p>
@@ -68,31 +78,20 @@
 
 <script>
 /* ====== STEP: paste your Apps Script web app URL here ====== */
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzSx5LuHfunQU2Og4-g2saxEJXBnEITytjosjTjZqSWkv9Nt1zLmgVfwx8EhEJVIvVvsg/exec";
+const SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
 
 const QUESTIONS = [
-  { t:"Should university students take part-time jobs? Why or why not?",
-    p:["What can students gain from a part-time job?","Could it affect their studies?","Would you take one? Why or why not?"] },
-  { t:"Do you prefer online classes or face-to-face classes? Why?",
-    p:["What are the advantages of each?","Which one helps you learn better?","Give an example from your own experience."] },
-  { t:"How does your smartphone affect your study and daily life? Why?",
-    p:["In what ways is it helpful?","What problems can it cause?","How do you control your phone time?"] },
-  { t:"What makes a good roommate? Why?",
-    p:["Which personal habits matter most?","How should roommates solve conflicts?","Describe a good (or difficult) roommate experience."] },
-  { t:"Big city or hometown: where would you like to work after graduation? Why?",
-    p:["What are the opportunities in a big city?","What are the benefits of staying near home?","What is your choice and why?"] },
-  { t:"How do you deal with stress during exam weeks? Why does it work for you?",
-    p:["What usually makes students stressed?","What methods work for you?","What advice would you give to a younger student?"] },
-  { t:"Should students be required to do physical exercise every week? Why or why not?",
-    p:["Why is exercise important for students?","Should it be a rule or a personal choice?","What kind of exercise do you enjoy?"] },
-  { t:"Which is more important at university: good grades or good friends? Why?",
-    p:["How do grades help your future?","How do friends help you grow?","Can a student have both? How?"] },
-  { t:"Which Chinese festival or custom would you introduce to foreign friends? Why?",
-    p:["What is the festival or custom?","What do people usually do?","Why do you think foreigners would enjoy it?"] },
-  { t:"Should students use AI tools such as ChatGPT or DeepSeek for homework? Why or why not?",
-    p:["How can AI help students learn?","What are the risks?","What rules should students follow when using AI?"] },
-  { t:"Would you feel safe riding in a self-driving car? Why or why not?",
-    p:["What are the benefits of self-driving cars?","What are the possible dangers or problems?","Would you use one in your daily life?"] }
+  { t:"Should university students take part-time jobs? Why or why not?" },
+  { t:"Do you prefer online classes or face-to-face classes? Why?" },
+  { t:"How does your smartphone affect your study and daily life? Why?" },
+  { t:"What makes a good roommate? Why?" },
+  { t:"Big city or hometown: where would you like to work after graduation? Why?" },
+  { t:"How do you deal with stress during exam weeks? Why does it work for you?" },
+  { t:"Should students be required to do physical exercise every week? Why or why not?" },
+  { t:"Which is more important at university: good grades or good friends? Why?" },
+  { t:"Which Chinese festival or custom would you introduce to foreign friends? Why?" },
+  { t:"Should students use AI tools such as ChatGPT or DeepSeek for homework? Why or why not?" },
+  { t:"Would you feel safe riding in a self-driving car? Why or why not?" }
 ];
 
 let chosen = null;
@@ -105,8 +104,7 @@ QUESTIONS.forEach((q, i) => {
     chosen = i;
     btn.classList.add("selected");
     nums.querySelectorAll(".num").forEach(x => x.disabled = true);
-    shown.innerHTML = `<div class="title">Q${i+1}. ${q.t}</div>
-      <ul>${q.p.map(x => `<li>${x}</li>`).join("")}</ul>`;
+    shown.innerHTML = `<div class="title">Q${i+1}. ${q.t}</div>`;
     shown.style.display = "block";
   };
   nums.appendChild(btn);
@@ -118,14 +116,16 @@ document.getElementById("form").addEventListener("submit", async (e) => {
   const name = document.getElementById("name").value.trim();
   const sid = document.getElementById("sid").value.trim();
 
+  const clsEl = document.querySelector('input[name="cls"]:checked');
   if (!name || !sid) { msg.className="err"; msg.textContent="Please enter your name and student ID. 请填写姓名和学号。"; return; }
+  if (!clsEl) { msg.className="err"; msg.textContent="Please choose your class. 请选择班级。"; return; }
   if (chosen === null) { msg.className="err"; msg.textContent="Please choose one question. 请选择一个问题。"; return; }
   const n = chosen;
   btn.disabled = true; msg.className=""; msg.textContent="Submitting... 提交中…";
   try {
     const res = await fetch(SCRIPT_URL, {
       method: "POST",
-      body: JSON.stringify({ name, sid, qno: n + 1, question: QUESTIONS[n].t })
+      body: JSON.stringify({ name, sid, cls: clsEl.value, qno: n + 1, question: QUESTIONS[n].t })
     });
     const data = await res.json();
     if (data.result !== "ok") throw new Error(data.error || "error");
