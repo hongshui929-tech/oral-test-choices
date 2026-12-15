@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oral Test – Discussion Questions</title>
+<style>
+  :root { --main:#1f5fa8; --light:#eaf2fb; --ok:#1e8a4c; --err:#c0392b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+         font-size:19px; line-height:1.6; color:#222; background:#f6f8fb; }
+  header { background:var(--main); color:#fff; padding:28px 20px; text-align:center; }
+  header h1 { margin:0; font-size:32px; }
+  header p { margin:6px 0 0; font-size:18px; opacity:.9; }
+  main { max-width:900px; margin:0 auto; padding:24px 16px 60px; }
+  .box { background:#fff; border-radius:12px; padding:22px; margin-bottom:22px;
+         box-shadow:0 2px 8px rgba(0,0,0,.06); }
+  h2 { margin-top:0; color:var(--main); font-size:24px; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input[type=text] { width:100%; padding:12px; font-size:19px; border:1px solid #bbb; border-radius:8px; }
+  .nums { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:12px; margin:14px 0 20px; }
+  .num { background:#fff; color:var(--main); border:2px solid var(--main); font-size:24px; font-weight:700; padding:16px 0; }
+  .num.selected { background:var(--main); color:#fff; }
+  .num:disabled:not(.selected) { border-color:#ccc; color:#bbb; background:#f2f2f2; }
+  #shown { display:none; border:2px solid var(--main); background:var(--light); border-radius:10px; padding:18px 20px; margin-bottom:20px; }
+  #shown .title { font-weight:700; font-size:22px; }
+  #shown ul { margin:8px 0 0; padding-left:24px; font-size:19px; }
+  button { background:var(--main); color:#fff; border:0; border-radius:8px; padding:14px 34px;
+           font-size:20px; cursor:pointer; }
+  button:disabled { background:#999; cursor:default; }
+  #msg { margin-top:16px; font-size:19px; font-weight:600; }
+  .ok { color:var(--ok); } .err { color:var(--err); }
+  .tips li { margin-bottom:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Oral Test: Choose Your Discussion Question</h1>
+  <p>口语测试：请选择一个话题 · Speak for about 2–3 minutes</p>
+</header>
+
+<main>
+  <div class="box">
+    <h2>How to prepare 准备提示</h2>
+    <ul class="tips">
+      <li>Give a clear opinion at the beginning. 开头先表明观点。</li>
+      <li>Support it with two or three reasons and one personal example. 给出两到三个理由.</li>
+      <li>Finish with a short conclusion. 最后简短总结。</li>
+    </ul>
+  </div>
+
+  <form id="form" class="box">
+    <h2>1. Your information 个人信息</h2>
+    <label for="name">Name 姓名 *</label>
+    <input type="text" id="name" required>
+    <label for="sid">Student ID 学号 *</label>
+    <input type="text" id="sid" required>
+
+    <h2 style="margin-top:28px">2. Pick a number 选择一个题号 *</h2>
+    <p>Click one number to see your question. You can only choose once. 点击一个题号查看题目，只能选择一次。</p>
+    <div class="nums" id="nums"></div>
+    <div id="shown"></div>
+
+    <button type="submit" id="btn">Submit 提交</button>
+    <div id="msg"></div>
+  </form>
+</main>
+
+<script>
+/* ====== STEP: paste your Apps Script web app URL here ====== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzSx5LuHfunQU2Og4-g2saxEJXBnEITytjosjTjZqSWkv9Nt1zLmgVfwx8EhEJVIvVvsg/exec";
+
+const QUESTIONS = [
+  { t:"Should university students take part-time jobs? Why or why not?",
+    p:["What can students gain from a part-time job?","Could it affect their studies?","Would you take one? Why or why not?"] },
+  { t:"Do you prefer online classes or face-to-face classes? Why?",
+    p:["What are the advantages of each?","Which one helps you learn better?","Give an example from your own experience."] },
+  { t:"How does your smartphone affect your study and daily life? Why?",
+    p:["In what ways is it helpful?","What problems can it cause?","How do you control your phone time?"] },
+  { t:"What makes a good roommate? Why?",
+    p:["Which personal habits matter most?","How should roommates solve conflicts?","Describe a good (or difficult) roommate experience."] },
+  { t:"Big city or hometown: where would you like to work after graduation? Why?",
+    p:["What are the opportunities in a big city?","What are the benefits of staying near home?","What is your choice and why?"] },
+  { t:"How do you deal with stress during exam weeks? Why does it work for you?",
+    p:["What usually makes students stressed?","What methods work for you?","What advice would you give to a younger student?"] },
+  { t:"Should students be required to do physical exercise every week? Why or why not?",
+    p:["Why is exercise important for students?","Should it be a rule or a personal choice?","What kind of exercise do you enjoy?"] },
+  { t:"Which is more important at university: good grades or good friends? Why?",
+    p:["How do grades help your future?","How do friends help you grow?","Can a student have both? How?"] },
+  { t:"Which Chinese festival or custom would you introduce to foreign friends? Why?",
+    p:["What is the festival or custom?","What do people usually do?","Why do you think foreigners would enjoy it?"] },
+  { t:"Should students use AI tools such as ChatGPT or DeepSeek for homework? Why or why not?",
+    p:["How can AI help students learn?","What are the risks?","What rules should students follow when using AI?"] },
+  { t:"Would you feel safe riding in a self-driving car? Why or why not?",
+    p:["What are the benefits of self-driving cars?","What are the possible dangers or problems?","Would you use one in your daily life?"] }
+];
+
+let chosen = null;
+const nums = document.getElementById("nums"), shown = document.getElementById("shown");
+QUESTIONS.forEach((q, i) => {
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "num"; btn.textContent = "Q" + (i + 1);
+  btn.onclick = () => {
+    if (chosen !== null) return;
+    chosen = i;
+    btn.classList.add("selected");
+    nums.querySelectorAll(".num").forEach(x => x.disabled = true);
+    shown.innerHTML = `<div class="title">Q${i+1}. ${q.t}</div>
+      <ul>${q.p.map(x => `<li>${x}</li>`).join("")}</ul>`;
+    shown.style.display = "block";
+  };
+  nums.appendChild(btn);
+});
+
+document.getElementById("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById("msg"), btn = document.getElementById("btn");
+  const name = document.getElementById("name").value.trim();
+  const sid = document.getElementById("sid").value.trim();
+
+  if (!name || !sid) { msg.className="err"; msg.textContent="Please enter your name and student ID. 请填写姓名和学号。"; return; }
+  if (chosen === null) { msg.className="err"; msg.textContent="Please choose one question. 请选择一个问题。"; return; }
+  const n = chosen;
+  btn.disabled = true; msg.className=""; msg.textContent="Submitting... 提交中…";
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ name, sid, qno: n + 1, question: QUESTIONS[n].t })
+    });
+    const data = await res.json();
+    if (data.result !== "ok") throw new Error(data.error || "error");
+    msg.className = "ok";
+    msg.textContent = `Submitted! ${name}, you chose Q${n+1}. 提交成功！`;
+  } catch (err) {
+    msg.className = "err";
+    msg.textContent = "Submission failed. Please try again or tell your teacher. 提交失败，请重试或告知老师。";
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
